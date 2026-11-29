@@ -1,21 +1,32 @@
-import {
-  GoogleSignin,
-  isErrorWithCode,
-  isSuccessResponse,
-  statusCodes,
-} from '@react-native-google-signin/google-signin';
+import { isRunningInExpoGo } from 'expo';
 
 import { supabase } from '../lib/supabase';
+
+type GoogleSigninModule = typeof import('@react-native-google-signin/google-signin');
+
+/**
+ * Expo Go does not ship the RNGoogleSignin native module, so importing the library there
+ * crashes the app on launch. Load it lazily and only outside Expo Go (development/production builds).
+ */
+let googleModule: GoogleSigninModule | null = null;
+function getGoogleModule(): GoogleSigninModule | null {
+  if (isRunningInExpoGo()) return null;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- must stay lazy (see above)
+  googleModule ??= require('@react-native-google-signin/google-signin') as GoogleSigninModule;
+  return googleModule;
+}
+
+const EXPO_GO_MESSAGE = 'Google sign-in is not available in Expo Go. Use a development build.';
 
 const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 
 let configured = false;
 
-function ensureConfigured() {
+function ensureConfigured({ GoogleSignin }: GoogleSigninModule) {
   if (configured) return;
   if (!webClientId) {
-    throw new Error('Falta EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID en el .env.');
+    throw new Error('Missing EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID in .env.');
   }
   // webClientId makes Google issue an ID token whose audience is the Web client,
   // which is the client ID Supabase checks first.
@@ -30,8 +41,12 @@ export type GoogleSignInResult = { status: 'success' } | { status: 'cancelled' }
  * On success the AuthProvider session listener takes over.
  */
 export async function signInWithGoogle(): Promise<GoogleSignInResult> {
+  const google = getGoogleModule();
+  if (!google) return { status: 'error', message: EXPO_GO_MESSAGE };
+  const { GoogleSignin, isErrorWithCode, isSuccessResponse, statusCodes } = google;
+
   try {
-    ensureConfigured();
+    ensureConfigured(google);
     await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
 
     const response = await GoogleSignin.signIn();
@@ -64,10 +79,11 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
 
 /** Clears the cached Google account so the picker shows again on the next sign-in. */
 export async function signOutFromGoogle() {
-  if (!webClientId) return;
+  const google = getGoogleModule();
+  if (!webClientId || !google) return;
   try {
-    ensureConfigured();
-    await GoogleSignin.signOut();
+    ensureConfigured(google);
+    await google.GoogleSignin.signOut();
   } catch {
     // Not signed in with Google: nothing to clear.
   }
