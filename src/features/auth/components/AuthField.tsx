@@ -18,7 +18,7 @@ type Props = Omit<TextInputProps, 'ref'> & {
   ref?: Ref<TextInputInstance>;
   label: string;
   icon: IconName;
-  /** Link shown at the right of the label, e.g. "¿Olvidaste tu contraseña?". */
+  /** Link shown at the right of the label, e.g. "Forgot your password?". */
   labelAction?: { text: string; onPress: () => void };
   /** Renders a show/hide toggle and hides the text by default. */
   secure?: boolean;
@@ -55,7 +55,7 @@ export function AuthField({ ref, label, icon, labelAction, secure, style, ...inp
             onPress={() => setHidden((h) => !h)}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel={hidden ? 'Mostrar contraseña' : 'Ocultar contraseña'}
+            accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
           >
             <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={20} color={colors.textTertiary} />
           </Pressable>

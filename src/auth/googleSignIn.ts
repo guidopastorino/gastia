@@ -39,7 +39,7 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
 
     const { idToken } = response.data;
     if (!idToken) {
-      return { status: 'error', message: 'Google no devolvió un token de identidad.' };
+      return { status: 'error', message: 'Google did not return an ID token.' };
     }
 
     const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: idToken });
@@ -52,12 +52,12 @@ export async function signInWithGoogle(): Promise<GoogleSignInResult> {
         case statusCodes.SIGN_IN_CANCELLED:
           return { status: 'cancelled' };
         case statusCodes.IN_PROGRESS:
-          return { status: 'error', message: 'Ya hay un inicio de sesión en curso.' };
+          return { status: 'error', message: 'A sign-in is already in progress.' };
         case statusCodes.PLAY_SERVICES_NOT_AVAILABLE:
-          return { status: 'error', message: 'Google Play Services no está disponible en este dispositivo.' };
+          return { status: 'error', message: 'Google Play Services is not available on this device.' };
       }
     }
-    const message = error instanceof Error ? error.message : 'No se pudo iniciar sesión con Google.';
+    const message = error instanceof Error ? error.message : 'Could not sign in with Google.';
     return { status: 'error', message };
   }
 }
