@@ -4,7 +4,6 @@ import { Alert, Pressable, ScrollView, StyleSheet, View, type TextInputInstance 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { signInWithGoogle } from '../../auth/googleSignIn';
-import { GastiaLogo } from '../../components/brand/GastiaLogo';
 import { AppText, Button } from '../../components/ui';
 import { supabase } from '../../lib/supabase';
 import { makeStyles } from '../../theme/makeStyles';
@@ -14,9 +13,9 @@ import { AuthField } from './components/AuthField';
 
 type Mode = 'signIn' | 'signUp';
 
-const comingSoon = (title: string) => () => Alert.alert(title, 'Próximamente.');
+const comingSoon = (title: string) => () => Alert.alert(title, 'Coming soon.');
 
-/** Trims and collapses inner whitespace: "  ana   pérez " -> "ana pérez". */
+/** Trims and collapses inner whitespace: "  ana   perez " -> "ana perez". */
 function normalizeName(name: string) {
   return name.trim().replace(/\s+/g, ' ');
 }
@@ -86,21 +85,18 @@ export function AuthScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.hero}>
-        <GastiaLogo size={64} />
-        <View style={styles.heroText}>
-          <AppText variant="title">{isSignIn ? 'Bienvenido a Gastia' : 'Crea tu cuenta'}</AppText>
-          <AppText tone="secondary">
-            {isSignIn ? 'Tus finanzas, simples e inteligentes.' : 'Empieza a ordenar tus gastos en minutos.'}
-          </AppText>
-        </View>
+        <AppText variant="title">{isSignIn ? 'Welcome to Gastia' : 'Create your account'}</AppText>
+        <AppText tone="secondary">
+          {isSignIn ? 'Your finances, simple and smart.' : 'Start organizing your expenses in minutes.'}
+        </AppText>
       </View>
 
       <View style={styles.form}>
         {!isSignIn && (
           <AuthField
-            label="Nombre completo"
+            label="Full name"
             icon="person-outline"
-            placeholder="Tu nombre y apellido"
+            placeholder="Your first and last name"
             autoCapitalize="words"
             autoComplete="name"
             textContentType="name"
@@ -114,7 +110,7 @@ export function AuthScreen() {
           ref={emailRef}
           label="Email"
           icon="mail-outline"
-          placeholder="correo@ejemplo.com"
+          placeholder="you@example.com"
           autoCapitalize="none"
           autoComplete="email"
           keyboardType="email-address"
@@ -126,9 +122,9 @@ export function AuthScreen() {
         />
         <AuthField
           ref={passwordRef}
-          label="Contraseña"
+          label="Password"
           icon="lock-closed-outline"
-          placeholder={isSignIn ? 'Tu contraseña' : 'Mínimo 6 caracteres'}
+          placeholder={isSignIn ? 'Your password' : 'At least 6 characters'}
           secure
           autoComplete={isSignIn ? 'current-password' : 'new-password'}
           textContentType={isSignIn ? 'password' : 'newPassword'}
@@ -137,7 +133,7 @@ export function AuthScreen() {
           onChangeText={setPassword}
           onSubmitEditing={handleSubmit}
           labelAction={
-            isSignIn ? { text: '¿La olvidaste?', onPress: comingSoon('Recuperar contraseña') } : undefined
+            isSignIn ? { text: 'Forgot it?', onPress: comingSoon('Reset password') } : undefined
           }
         />
 
@@ -149,7 +145,7 @@ export function AuthScreen() {
       </View>
 
       <Button
-        title={isSignIn ? 'Iniciar sesión' : 'Crear cuenta'}
+        title={isSignIn ? 'Sign in' : 'Create account'}
         size="lg"
         loading={loading}
         disabled={!canSubmit}
@@ -159,13 +155,13 @@ export function AuthScreen() {
       <View style={styles.divider}>
         <View style={styles.dividerLine} />
         <AppText variant="caption" tone="tertiary">
-          o
+          or
         </AppText>
         <View style={styles.dividerLine} />
       </View>
 
       <Button
-        title="Continuar con Google"
+        title="Continue with Google"
         variant="outline"
         size="lg"
         icon="logo-google"
@@ -176,13 +172,13 @@ export function AuthScreen() {
 
       <View style={styles.footer}>
         <Pressable onPress={toggleMode} disabled={busy} style={styles.switchRow} hitSlop={10}>
-          <AppText tone="secondary">{isSignIn ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?'}</AppText>
-          <AppText variant="bodyStrong">{isSignIn ? 'Regístrate' : 'Inicia sesión'}</AppText>
+          <AppText tone="secondary">{isSignIn ? "Don't have an account?" : 'Already have an account?'}</AppText>
+          <AppText variant="bodyStrong">{isSignIn ? 'Sign up' : 'Sign in'}</AppText>
         </Pressable>
         <View style={styles.securityRow}>
           <Ionicons name="lock-closed" size={12} color={colors.textTertiary} />
           <AppText variant="caption" tone="tertiary">
-            Conexión segura y cifrada
+            Secure, encrypted connection
           </AppText>
         </View>
       </View>
@@ -193,8 +189,7 @@ export function AuthScreen() {
 const useStyles = makeStyles((c) => ({
   screen: { flex: 1, backgroundColor: c.background },
   content: { flexGrow: 1, paddingHorizontal: SCREEN_PADDING + 4, gap: 36 },
-  hero: { gap: 24 },
-  heroText: { gap: 8 },
+  hero: { gap: 8 },
   form: { gap: 20 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: -20 },
   dividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: c.border },
